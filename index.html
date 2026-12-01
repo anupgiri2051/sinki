@@ -1,32 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ne">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>sinki.com - Authentic Narchyang, Myagdi Local Organic Products</title>
+    <title>gaubazar.com - Organic Products from Myagdi Narchyang</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Firebase Web SDK v9 (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
                         brand: {
-                            50: '#fff7ed',
-                            100: '#ffedd5',
-                            500: '#f97316',
-                            600: '#ea580c',
-                            700: '#c2410c',
-                            800: '#9a3412',
-                        },
-                        forest: {
-                            600: '#166534',
-                            700: '#15803d',
-                            800: '#166534',
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            500: '#ea580c',
+                            600: '#c2410c',
+                            700: '#9a3412',
+                            800: '#7c2d12',
                         }
                     },
                     fontFamily: {
@@ -36,977 +37,655 @@
             }
         }
     </script>
-    <style>
-        .glass-header {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(8px);
-        }
-    </style>
 </head>
-<body class="bg-stone-50 text-stone-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
+<body class="bg-stone-50 text-stone-800 font-sans antialiased min-h-screen flex flex-col justify-between">
 
-    <!-- Top Notice / Mode Bar -->
-    <div class="bg-stone-900 text-stone-300 text-xs py-2 px-4 border-b border-stone-800">
-        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
-            <div class="flex items-center gap-2">
-                <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="font-medium">Direct Supply from Narchyang, Annapurna Rural Municipality, Myagdi</span>
-            </div>
-            <div class="flex items-center gap-4 font-semibold">
-                <button onclick="toggleView('store')" id="nav-store-btn" class="text-amber-400 hover:underline">
-                    <i class="fa-solid fa-store"></i> Storefront
-                </button>
-                <span class="text-stone-600">|</span>
-                <button onclick="toggleView('admin')" id="nav-admin-btn" class="hover:text-white transition">
-                    <i class="fa-solid fa-user-shield"></i> Admin Panel
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Live Header Navigation -->
-    <header class="sticky top-0 z-40 glass-header border-b border-stone-200 shadow-sm">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur shadow-sm border-b border-stone-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
+                
                 <!-- Brand Logo -->
-                <button onclick="toggleView('store')" class="flex items-center gap-3 text-left">
-                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-amber-500 flex items-center justify-center text-white font-black text-2xl shadow-md">
-                        S
+                <a href="#" class="flex items-center gap-3" onclick="showView('storefront')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-700 to-amber-500 flex items-center justify-center text-white font-black text-xl shadow-md">
+                        G
                     </div>
                     <div>
-                        <span class="text-2xl font-black text-stone-900 tracking-tight">sinki<span class="text-brand-600">.com</span></span>
-                        <span class="block text-[10px] uppercase font-extrabold text-stone-500 tracking-widest -mt-1">Organic Myagdi Produce</span>
+                        <span class="text-2xl font-black text-stone-900 tracking-tight">gau<span class="text-brand-500">bazar</span>.com</span>
+                        <span class="block text-[10px] uppercase font-bold text-stone-500 tracking-widest -mt-1">Narchyang Organic</span>
                     </div>
-                </button>
+                </a>
 
-                <!-- Navigation (Storefront mode) -->
+                <!-- Desktop Store Navigation -->
                 <nav id="store-nav" class="hidden md:flex items-center gap-8 font-semibold text-stone-700 text-sm">
-                    <a href="#products-section" class="hover:text-brand-600 transition">Products</a>
-                    <a href="#booking-section" class="hover:text-brand-600 transition">Book Order</a>
-                    <a href="#contact-section" class="hover:text-brand-600 transition">Send Text Message</a>
+                    <a href="#products" class="hover:text-brand-500 transition">Products</a>
+                    <a href="#booking-form" class="hover:text-brand-500 transition">Quick Order</a>
+                    <a href="#contact" class="hover:text-brand-500 transition">Contact & Text Message</a>
                 </nav>
 
-                <!-- Actions -->
+                <!-- Action / View Switcher -->
                 <div class="flex items-center gap-3">
-                    <button onclick="toggleView('admin')" class="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs shadow-md transition flex items-center gap-2">
-                        <i class="fa-solid fa-sliders"></i> Admin Dashboard
+                    <button id="btn-toggle-view" onclick="toggleAdminView()" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-lock" id="view-icon"></i>
+                        <span id="view-label">Admin Dashboard</span>
                     </button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Notification Toast Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- ========================================== -->
-    <!-- VIEW 1: PUBLIC STOREFRONT                  -->
-    <!-- ========================================== -->
+    <!-- =================================================== -->
+    <!-- PUBLIC STOREFRONT VIEW                              -->
+    <!-- =================================================== -->
     <div id="view-storefront">
+        
         <!-- Hero Section -->
-        <section class="relative bg-stone-900 text-white overflow-hidden py-16 lg:py-24">
-            <div class="absolute inset-0 opacity-30 bg-[url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=80')] bg-cover bg-center"></div>
-            <div class="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-900/90 to-transparent"></div>
+        <section class="relative bg-stone-900 text-white overflow-hidden">
+            <div class="absolute inset-0 opacity-40 bg-[url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=80')] bg-cover bg-center"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-900/80 to-transparent"></div>
 
-            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="max-w-2xl">
-                    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-600/20 border border-brand-500/30 text-brand-400 font-bold text-xs tracking-wider uppercase mb-6 backdrop-blur">
-                        <i class="fa-solid fa-mountain-sun"></i> 100% Authentic Narchyang, Myagdi
-                    </span>
-                    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight">
-                        Organic Local Foods <span class="text-amber-400">Direct From Myagdi</span>
-                    </h1>
-                    <p class="mt-4 text-base sm:text-lg text-stone-300 leading-relaxed">
-                        Order authentic local Simi ko Geda, Himalayan Wild Honey, Phapar & Kodo ko Pitho, Pure Gundruk, Red Mushrooms, and local Makai directly sourced from Narchyang farmers.
-                    </p>
-                    <div class="mt-8 flex flex-wrap gap-4">
-                        <a href="#products-section" class="px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-lg hover:shadow-brand-600/30 transition flex items-center gap-2">
-                            <i class="fa-solid fa-basket-shopping"></i> Explore Products
-                        </a>
-                        <a href="#booking-section" class="px-6 py-3.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold border border-stone-700 transition flex items-center gap-2">
-                            <i class="fa-solid fa-calendar-check"></i> Book Online
-                        </a>
-                    </div>
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 flex flex-col items-start justify-center">
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-500/20 border border-brand-500/30 text-brand-500 font-semibold text-xs tracking-wider uppercase mb-6 backdrop-blur">
+                    <i class="fa-solid fa-leaf"></i> 100% Pure Local Himalayan Produce
+                </span>
+                <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight max-w-3xl leading-tight">
+                    Fresh Produce of <span class="text-amber-400">Narchyang, Myagdi</span> Direct to Your Home.
+                </h1>
+                <p class="mt-4 text-lg text-stone-300 max-w-2xl leading-relaxed">
+                    Order authentic local Simi ko Geda, Daal, Phapar, Kodo ko Pitho, Organic Wild Honey, Gundruk, and Himalayan Red Mushroom directly through <strong>gaubazar.com</strong>.
+                </p>
+                <div class="mt-8 flex flex-wrap gap-4">
+                    <a href="#products" class="px-6 py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold shadow-lg hover:shadow-brand-500/30 transition flex items-center gap-2">
+                        <i class="fa-solid fa-basket-shopping"></i> Browse Products
+                    </a>
+                    <a href="#booking-form" class="px-6 py-3.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold border border-stone-700 transition flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> Quick Order Booking
+                    </a>
                 </div>
             </div>
         </section>
 
-        <!-- Products Section -->
-        <section id="products-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10">
+        <!-- Product Grid Section -->
+        <section id="products" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
                 <div>
-                    <span class="text-brand-600 font-bold text-xs uppercase tracking-widest">Narchyang Special</span>
-                    <h2 class="text-3xl font-extrabold text-stone-900 mt-1">Available Local Products</h2>
-                    <p class="text-stone-600 text-sm mt-1">Prices are set directly by our Narchyang farm administration.</p>
-                </div>
-                <div class="mt-4 md:mt-0 flex items-center gap-2" id="category-filters">
-                    <button onclick="filterProducts('All')" class="cat-btn px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold shadow-sm">All</button>
-                    <button onclick="filterProducts('Grains & Flour')" class="cat-btn px-4 py-2 rounded-xl bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 text-xs font-semibold">Grains & Flour</button>
-                    <button onclick="filterProducts('Specialty')" class="cat-btn px-4 py-2 rounded-xl bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 text-xs font-semibold">Specialty & Honey</button>
+                    <h2 class="text-3xl font-extrabold text-stone-900">Featured Local Products</h2>
+                    <p class="text-stone-600 mt-2">Organic, hand-picked, and sustainably sourced from Narchyang, Myagdi.</p>
                 </div>
             </div>
 
-            <!-- Loading Spinner -->
-            <div id="products-loader" class="py-20 text-center">
-                <i class="fa-solid fa-circle-notch fa-spin text-4xl text-brand-600"></i>
-                <p class="text-stone-500 font-medium text-sm mt-3">Connecting to sinki.com database...</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="product-grid">
+                <!-- Dynamically loaded from Firebase -->
             </div>
-
-            <!-- Dynamic Product Grid -->
-            <div id="products-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
         </section>
 
-        <!-- Booking Form Section -->
-        <section id="booking-section" class="py-16 bg-stone-100 border-y border-stone-200">
+        <!-- Order Booking Form Section -->
+        <section id="booking-form" class="py-16 bg-gradient-to-br from-amber-50 to-stone-100 border-y border-stone-200">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-stone-200">
-                    <div class="text-center max-w-xl mx-auto mb-8">
-                        <span class="text-brand-600 font-bold text-xs uppercase tracking-widest">Quick Booking Order</span>
-                        <h2 class="text-3xl font-extrabold text-stone-900 mt-1">Book Products Online</h2>
-                        <p class="text-stone-600 text-sm mt-2">Submit your booking order below. Sinki.com admin will contact you via phone or SMS for confirmation & delivery.</p>
+                <div class="bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-stone-200/80">
+                    <div class="text-center max-w-xl mx-auto mb-10">
+                        <span class="text-brand-500 font-bold text-xs uppercase tracking-widest">Fast Online Booking</span>
+                        <h2 class="text-3xl font-extrabold text-stone-900 mt-1">Book Your Order</h2>
+                        <p class="text-stone-600 text-sm mt-2">Fill out your booking details. The gaubazar.com admin team will contact you for confirmation and delivery details.</p>
                     </div>
 
-                    <form id="public-booking-form" onsubmit="submitBookingOrder(event)" class="space-y-6">
+                    <form id="order-form" onsubmit="handleOrderSubmit(event)" class="space-y-6">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <div>
                                 <label class="block text-xs font-bold text-stone-700 uppercase mb-2">Full Name *</label>
-                                <input type="text" id="book-name" required placeholder="e.g. Ram Bahadur Thapa" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none transition text-sm">
+                                <input type="text" id="order-name" required placeholder="e.g. Ram Bahadur Thapa" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none transition">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-stone-700 uppercase mb-2">Mobile Phone Number *</label>
-                                <input type="tel" id="book-phone" required placeholder="e.g. 9800000000" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none transition text-sm">
+                                <input type="tel" id="order-phone" required placeholder="e.g. 9800000000" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none transition">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <div>
                                 <label class="block text-xs font-bold text-stone-700 uppercase mb-2">Delivery Address / City *</label>
-                                <input type="text" id="book-address" required placeholder="e.g. Pokhara / Kathmandu / Baglung" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none transition text-sm">
+                                <input type="text" id="order-address" required placeholder="e.g. Pokhara / Kathmandu / Myagdi" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none transition">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-stone-700 uppercase mb-2">Select Product *</label>
-                                <select id="book-product-select" required class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none transition text-sm bg-white">
-                                    <option value="">-- Choose Local Item --</option>
-                                    <!-- Dynamic options filled via JS -->
+                                <label class="block text-xs font-bold text-stone-700 uppercase mb-2">Select Item to Book *</label>
+                                <select id="order-product" required class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none transition bg-white">
+                                    <option value="">-- Choose Product --</option>
                                 </select>
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-stone-700 uppercase mb-2">Quantity & Delivery Note *</label>
-                            <textarea id="book-note" rows="3" required placeholder="e.g. 5 KG Simi ko Geda, 2 Litres Honey. Deliver by Friday." class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none transition text-sm"></textarea>
+                            <label class="block text-xs font-bold text-stone-700 uppercase mb-2">Quantity & Instructions</label>
+                            <textarea id="order-note" rows="3" placeholder="e.g. 5 KG Simi ko Geda, 2 Litre Honey. Deliver after 2 PM." class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none transition"></textarea>
                         </div>
 
-                        <button type="submit" id="book-btn" class="w-full py-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-base shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-paper-plane"></i> Submit Booking Order to Admin
+                        <button type="submit" class="w-full py-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-base shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Submit Booking Order to gaubazar.com
                         </button>
                     </form>
                 </div>
             </div>
         </section>
 
-        <!-- Direct Customer Inquiry / Text Message Section -->
-        <section id="contact-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Contact & Direct Text Message Section -->
+        <section id="contact" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                 <div>
                     <span class="text-emerald-700 font-bold text-xs uppercase tracking-widest">Get In Touch</span>
-                    <h2 class="text-3xl font-extrabold text-stone-900 mt-2">Send Text Message to Admin</h2>
-                    <p class="text-stone-600 mt-3 leading-relaxed">
-                        Have custom queries regarding bulk supply, wild honey harvesting schedules, or specific local grains? Send a message directly to our Narchyang admin desk.
+                    <h2 class="text-3xl font-extrabold text-stone-900 mt-2">Have Questions? Text gaubazar.com Admin Directly</h2>
+                    <p class="text-stone-600 mt-4 leading-relaxed">
+                        Need bulk orders, hotel supply, custom packaging from Narchyang, or have general questions? Send a text message and our admin team will follow up promptly.
                     </p>
-
+                    
                     <div class="mt-8 space-y-4">
                         <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-lg">
-                                <i class="fa-solid fa-map-pin"></i>
+                            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xl">
+                                <i class="fa-solid fa-location-dot"></i>
                             </div>
                             <div>
-                                <h4 class="font-bold text-stone-900">Origin Base</h4>
-                                <p class="text-xs text-stone-600">Narchyang, Annapurna RM-4, Myagdi District, Nepal</p>
+                                <h4 class="font-bold text-stone-900">Origin Office</h4>
+                                <p class="text-sm text-stone-600">Narchyang, Annapurna Rural Municipality, Myagdi</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-lg">
-                                <i class="fa-solid fa-headset"></i>
+                            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xl">
+                                <i class="fa-solid fa-phone"></i>
                             </div>
                             <div>
-                                <h4 class="font-bold text-stone-900">Direct Support Hotline</h4>
-                                <p class="text-xs text-stone-600">+977 9800000000 / sinki.narchyang@gmail.com</p>
+                                <h4 class="font-bold text-stone-900">Support & Phone Booking</h4>
+                                <p class="text-sm text-stone-600">+977 9800000000 / +977 9850000000</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Message Card -->
+                <!-- Text Message Card -->
                 <div class="bg-stone-900 text-white rounded-3xl p-8 shadow-2xl relative overflow-hidden">
                     <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
-                        <i class="fa-solid fa-comment-sms text-brand-500"></i> Write Customer Inquiry
+                        <i class="fa-regular fa-comment-dots text-brand-500"></i> Send Text Message
                     </h3>
-                    <form id="public-message-form" onsubmit="submitCustomerMessage(event)" class="space-y-4">
+                    <form id="contact-form" onsubmit="handleMessageSubmit(event)" class="space-y-4">
                         <div>
-                            <label class="block text-xs font-bold text-stone-400 uppercase mb-1">Your Full Name</label>
-                            <input type="text" id="msg-name" required placeholder="Enter full name" class="w-full px-4 py-3 rounded-xl bg-stone-800 border border-stone-700 text-white focus:outline-none focus:border-brand-500 text-sm">
+                            <label class="block text-xs font-semibold text-stone-400 uppercase mb-1">Your Name</label>
+                            <input type="text" id="msg-name" required placeholder="Enter your full name" class="w-full px-4 py-3 rounded-xl bg-stone-800 border border-stone-700 text-white focus:outline-none focus:border-brand-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-stone-400 uppercase mb-1">Phone / Mobile Number</label>
-                            <input type="tel" id="msg-phone" required placeholder="Enter phone number" class="w-full px-4 py-3 rounded-xl bg-stone-800 border border-stone-700 text-white focus:outline-none focus:border-brand-500 text-sm">
+                            <label class="block text-xs font-semibold text-stone-400 uppercase mb-1">Phone Number</label>
+                            <input type="tel" id="msg-phone" required placeholder="Enter mobile number" class="w-full px-4 py-3 rounded-xl bg-stone-800 border border-stone-700 text-white focus:outline-none focus:border-brand-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-stone-400 uppercase mb-1">Message Detail</label>
-                            <textarea id="msg-text" rows="3" required placeholder="Type your text message for sinki.com admin..." class="w-full px-4 py-3 rounded-xl bg-stone-800 border border-stone-700 text-white focus:outline-none focus:border-brand-500 text-sm"></textarea>
+                            <label class="block text-xs font-semibold text-stone-400 uppercase mb-1">Message Detail</label>
+                            <textarea id="msg-text" rows="4" required placeholder="Write your inquiry or question here..." class="w-full px-4 py-3 rounded-xl bg-stone-800 border border-stone-700 text-white focus:outline-none focus:border-brand-500"></textarea>
                         </div>
-                        <button type="submit" id="msg-btn" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 font-bold transition text-sm flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-paper-plane"></i> Send Text Message
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 font-bold transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Send Message to Admin
                         </button>
                     </form>
                 </div>
             </div>
         </section>
+
     </div>
 
-
-    <!-- ========================================== -->
-    <!-- VIEW 2: ADMIN CONTROL PANEL                -->
-    <!-- ========================================== -->
-    <div id="view-admin" class="hidden min-h-screen bg-stone-100 py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            
-            <!-- Admin Top Bar -->
-            <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-                <div>
-                    <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider">sinki.com Management Console</span>
-                    <h1 class="text-2xl font-black text-stone-900 mt-1">Admin Dashboard</h1>
-                    <p class="text-stone-500 text-xs">Manage local product prices, orders, and customer messages directly synced with Firebase.</p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="openAddProductModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md transition flex items-center gap-2">
-                        <i class="fa-solid fa-plus"></i> Add New Product
-                    </button>
-                    <button onclick="toggleView('store')" class="px-4 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-xs transition flex items-center gap-2">
-                        <i class="fa-solid fa-eye"></i> View Live Site
-                    </button>
-                </div>
+    <!-- =================================================== -->
+    <!-- ADMIN DASHBOARD VIEW                                -->
+    <!-- =================================================== -->
+    <div id="view-admin" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
+        
+        <div class="flex items-center justify-between mb-8 pb-4 border-b border-stone-200">
+            <div>
+                <h1 class="text-2xl font-black text-stone-900">gaubazar.com Admin Dashboard</h1>
+                <p class="text-xs text-stone-500">Live Database Connected to Firebase Project: <span class="font-bold text-brand-600">gaubazar-com</span></p>
             </div>
-
-            <!-- Stats Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-                <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <span class="text-xs font-bold text-stone-500 uppercase">Live Products</span>
-                        <h3 id="admin-stat-products" class="text-3xl font-black text-stone-900 mt-1">0</h3>
-                    </div>
-                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xl">
-                        <i class="fa-solid fa-cubes"></i>
-                    </div>
-                </div>
-                
-                <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <span class="text-xs font-bold text-stone-500 uppercase">Pending Orders</span>
-                        <h3 id="admin-stat-orders" class="text-3xl font-black text-stone-900 mt-1">0</h3>
-                    </div>
-                    <div class="w-12 h-12 rounded-2xl bg-orange-100 text-brand-600 flex items-center justify-center font-bold text-xl">
-                        <i class="fa-solid fa-cart-shopping"></i>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <span class="text-xs font-bold text-stone-500 uppercase">Received Messages</span>
-                        <h3 id="admin-stat-msgs" class="text-3xl font-black text-stone-900 mt-1">0</h3>
-                    </div>
-                    <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xl">
-                        <i class="fa-solid fa-envelope"></i>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Admin Navigation Tabs -->
-            <div class="flex gap-2 border-b border-stone-300 mb-8 overflow-x-auto">
-                <button onclick="switchAdminTab('products')" id="tab-btn-products" class="pb-3 px-5 font-bold text-sm text-brand-600 border-b-2 border-brand-600 whitespace-nowrap">
-                    <i class="fa-solid fa-box-open mr-1"></i> Products & Pricing
-                </button>
-                <button onclick="switchAdminTab('orders')" id="tab-btn-orders" class="pb-3 px-5 font-bold text-sm text-stone-500 hover:text-stone-800 whitespace-nowrap">
-                    <i class="fa-solid fa-list-check mr-1"></i> Customer Orders
-                </button>
-                <button onclick="switchAdminTab('messages')" id="tab-btn-messages" class="pb-3 px-5 font-bold text-sm text-stone-500 hover:text-stone-800 whitespace-nowrap">
-                    <i class="fa-solid fa-comments mr-1"></i> Customer Text Messages
-                </button>
-            </div>
-
-            <!-- TAB 1: PRODUCT MANAGEMENT -->
-            <div id="admin-tab-products" class="space-y-6">
-                <div class="flex justify-between items-center">
-                    <h3 class="font-extrabold text-stone-900 text-lg">Local Narchyang Product Catalog</h3>
-                    <span class="text-xs text-stone-500">Edit prices directly in the fields below</span>
-                </div>
-                <div id="admin-products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <!-- Populated by JS -->
-                </div>
-            </div>
-
-            <!-- TAB 2: ORDERS MANAGEMENT -->
-            <div id="admin-tab-orders" class="hidden bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-                <div class="p-5 border-b border-stone-200 bg-stone-50 flex justify-between items-center">
-                    <h3 class="font-extrabold text-stone-900">Received Customer Orders</h3>
-                    <span class="text-xs text-stone-500">Real-time sync</span>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-sm text-stone-700">
-                        <thead class="bg-stone-100 text-stone-500 text-xs font-bold uppercase">
-                            <tr>
-                                <th class="p-4">Order ID & Date</th>
-                                <th class="p-4">Customer Info</th>
-                                <th class="p-4">Product Booked</th>
-                                <th class="p-4">Quantity / Instructions</th>
-                                <th class="p-4">Status</th>
-                                <th class="p-4 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="admin-orders-tbody" class="divide-y divide-stone-200">
-                            <!-- Populated by JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- TAB 3: TEXT MESSAGES MANAGEMENT -->
-            <div id="admin-tab-messages" class="hidden">
-                <div id="admin-messages-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Populated by JS -->
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-
-    <!-- ========================================== -->
-    <!-- MODAL: ADD / EDIT PRODUCT                  -->
-    <!-- ========================================== -->
-    <div id="product-modal" class="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-stone-200">
-            <button onclick="closeAddProductModal()" class="absolute top-5 right-5 text-stone-400 hover:text-stone-700 font-bold text-lg">
-                <i class="fa-solid fa-xmark"></i>
+            <button onclick="openAddProductModal()" class="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> Add New Product
             </button>
-            <h3 id="modal-title" class="text-2xl font-black text-stone-900 mb-6">Add New Local Product</h3>
+        </div>
+
+        <!-- Quick Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-stone-500 uppercase">Total Products</span>
+                    <h3 id="stat-products" class="text-3xl font-black text-stone-900 mt-1">0</h3>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-orange-100 text-brand-500 flex items-center justify-center font-bold text-xl">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+            </div>
             
-            <form id="product-form" onsubmit="saveProductSubmit(event)" class="space-y-4">
-                <input type="hidden" id="form-product-id">
-                
+            <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex items-center justify-between">
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Product Name *</label>
-                    <input type="text" id="form-name" required placeholder="e.g. Local Simi ko Geda" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 text-sm">
+                    <span class="text-xs font-bold text-stone-500 uppercase">Customer Orders</span>
+                    <h3 id="stat-orders" class="text-3xl font-black text-stone-900 mt-1">0</h3>
                 </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Price (with unit) *</label>
-                        <input type="text" id="form-price" required placeholder="e.g. Rs. 280 / kg" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Category *</label>
-                        <select id="form-category" required class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 text-sm bg-white">
-                            <option value="Grains & Flour">Grains & Flour</option>
-                            <option value="Specialty">Specialty & Honey</option>
-                        </select>
-                    </div>
+                <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xl">
+                    <i class="fa-solid fa-cart-shopping"></i>
                 </div>
+            </div>
 
+            <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex items-center justify-between">
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Origin Location *</label>
-                    <input type="text" id="form-origin" required placeholder="e.g. Narchyang, Myagdi" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 text-sm">
+                    <span class="text-xs font-bold text-stone-500 uppercase">Customer Messages</span>
+                    <h3 id="stat-messages" class="text-3xl font-black text-stone-900 mt-1">0</h3>
                 </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xl">
+                    <i class="fa-solid fa-comments"></i>
+                </div>
+            </div>
+        </div>
 
+        <!-- Section Navigation Tabs -->
+        <div class="flex gap-4 border-b border-stone-300 mb-6">
+            <button onclick="switchAdminTab('products')" id="tab-admin-products" class="pb-3 px-4 font-bold text-sm text-brand-500 border-b-2 border-brand-500">
+                <i class="fa-solid fa-store"></i> Product Inventory
+            </button>
+            <button onclick="switchAdminTab('orders')" id="tab-admin-orders" class="pb-3 px-4 font-bold text-sm text-stone-500 hover:text-stone-800">
+                <i class="fa-solid fa-receipt"></i> Customer Orders
+            </button>
+            <button onclick="switchAdminTab('messages')" id="tab-admin-messages" class="pb-3 px-4 font-bold text-sm text-stone-500 hover:text-stone-800">
+                <i class="fa-solid fa-envelope"></i> Customer Messages
+            </button>
+        </div>
+
+        <!-- Admin: Products Management Tab -->
+        <div id="admin-sec-products" class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-stone-200 bg-stone-50 flex justify-between items-center">
+                <h3 class="font-extrabold text-stone-900">Manage Store Products & Prices</h3>
+                <span class="text-xs text-stone-500">Changes reflect live on gaubazar.com</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-stone-700">
+                    <thead class="bg-stone-100 text-stone-500 text-xs font-bold uppercase">
+                        <tr>
+                            <th class="p-4">Image</th>
+                            <th class="p-4">Product Name</th>
+                            <th class="p-4">Origin</th>
+                            <th class="p-4">Current Price</th>
+                            <th class="p-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-products-tbody" class="divide-y divide-stone-200">
+                        <!-- Rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Admin: Orders Tab -->
+        <div id="admin-sec-orders" class="hidden bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-stone-200 bg-stone-50">
+                <h3 class="font-extrabold text-stone-900">Incoming Customer Booking Orders</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-stone-700">
+                    <thead class="bg-stone-100 text-stone-500 text-xs font-bold uppercase">
+                        <tr>
+                            <th class="p-4">Order ID & Date</th>
+                            <th class="p-4">Customer Info</th>
+                            <th class="p-4">Booked Product</th>
+                            <th class="p-4">Quantity / Instructions</th>
+                            <th class="p-4">Status</th>
+                            <th class="p-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-orders-tbody" class="divide-y divide-stone-200">
+                        <!-- Rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Admin: Messages Tab -->
+        <div id="admin-sec-messages" class="hidden">
+            <div id="admin-messages-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Rendered dynamically -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL: ADD / EDIT PRODUCT -->
+    <div id="product-modal" class="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative border border-stone-200">
+            <h3 id="modal-title" class="text-xl font-bold text-stone-900 mb-4">Add New Product</h3>
+            <form id="product-modal-form" onsubmit="saveProduct(event)" class="space-y-4">
+                <input type="hidden" id="prod-id">
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Image URL *</label>
-                    <input type="url" id="form-img" required placeholder="https://images.unsplash.com/..." class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 text-sm">
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Product Name</label>
+                    <input type="text" id="prod-name" required placeholder="e.g. Local Simi ko Geda" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
                 </div>
-
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Description</label>
-                    <textarea id="form-desc" rows="2" placeholder="Brief description of origin and quality..." class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 text-sm"></textarea>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Price Label</label>
+                    <input type="text" id="prod-price" required placeholder="e.g. Rs. 280 / kg" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
                 </div>
-
-                <div class="pt-4 flex gap-3">
-                    <button type="button" onclick="closeAddProductModal()" class="flex-1 py-3 rounded-xl bg-stone-200 text-stone-800 font-bold text-xs">Cancel</button>
-                    <button type="submit" id="save-prod-btn" class="flex-1 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md">Save Product</button>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Origin Location</label>
+                    <input type="text" id="prod-origin" required placeholder="e.g. Narchyang, Myagdi" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Image URL</label>
+                    <input type="url" id="prod-img" required placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeProductModal()" class="flex-1 py-3 rounded-xl bg-stone-200 hover:bg-stone-300 font-bold text-xs text-stone-700 transition">Cancel</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 font-bold text-xs text-white shadow-md transition">Save Product</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Firebase Modular Initialization Script -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, collection, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- Footer -->
+    <footer class="bg-stone-950 text-stone-400 py-10 border-t border-stone-900 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <a href="#" class="text-2xl font-black text-white">gau<span class="text-brand-500">bazar</span>.com</a>
+            <p class="mt-2 text-sm text-stone-500">Authentic Organic Produce from Narchyang, Myagdi.</p>
+            <p class="mt-4 text-xs text-stone-600">&copy; 2026 gaubazar.com. All Rights Reserved.</p>
+        </div>
+    </footer>
 
-        // Global Firebase Configuration Setup
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sinki-myagdi-app';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' 
-            ? JSON.parse(__firebase_config) 
-            : {
-                // Demo fallback config for client preview
-                apiKey: "AIzaSyDemoConfigKeyForSinkiAppOnly",
-                authDomain: "sinki-app.firebaseapp.com",
-                projectId: "sinki-app",
-                storageBucket: "sinki-app.appspot.com",
-                messagingSenderId: "123456789",
-                appId: "1:123456789:web:abcdef123456"
-            };
+    <!-- Firebase SDK Logic -->
+    <script>
+        // Official Firebase Config for gaubazar-com
+        const firebaseConfig = {
+            apiKey: "AIzaSyB2SgS1HJeSnpHTtPu_OJMiyImdBcLqoBU",
+            authDomain: "gaubazar-com.firebaseapp.com",
+            databaseURL: "https://gaubazar-com-default-rtdb.firebaseio.com",
+            projectId: "gaubazar-com",
+            storageBucket: "gaubazar-com.firebasestorage.app",
+            messagingSenderId: "207407060659",
+            appId: "1:207407060659:web:7beb4f1622afd992ba02c6"
+        };
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
 
-        let currentUser = null;
-        let productsData = [];
-        let ordersData = [];
-        let messagesData = [];
-        let currentFilter = 'All';
-
-        // Strict Firestore Paths according to rules
-        const productsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'products');
-        const ordersColRef = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
-        const messagesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
-
-        // Initial Seed Products if database is empty
+        // Initial Seed Items
         const defaultProducts = [
-            { name: 'Local Simi ko Geda', price: 'Rs. 280 / kg', category: 'Grains & Flour', origin: 'Narchyang, Myagdi', img: 'https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=600&q=80', desc: '100% Organic high-altitude Narchyang kidney beans.' },
-            { name: 'Local Wild Honey (Himalayan Mah)', price: 'Rs. 1,400 / litre', category: 'Specialty', origin: 'Narchyang Cliffs', img: 'https://images.unsplash.com/photo-1587049352847-81a56d773cae?auto=format&fit=crop&w=600&q=80', desc: 'Pure unpasteurized wild cliff honey from Annapurna foothills.' },
-            { name: 'Phapar ko Pitho (Buckwheat Flour)', price: 'Rs. 180 / kg', category: 'Grains & Flour', origin: 'Narchyang Farm', img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80', desc: 'Finely ground organic mountain buckwheat flour.' },
-            { name: 'Kodo ko Pitho (Millet Flour)', price: 'Rs. 140 / kg', category: 'Grains & Flour', origin: 'Narchyang Farm', img: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=80', desc: 'Traditional millet flour rich in fiber and minerals.' },
-            { name: 'Local Red Mushroom (Rato Chyau)', price: 'Rs. 950 / 250g', category: 'Specialty', origin: 'Narchyang Forest', img: 'https://images.unsplash.com/photo-1504544750208-dc0358e63f7f?auto=format&fit=crop&w=600&q=80', desc: 'Rare wild-harvested Himalayan red mushroom.' },
-            { name: 'Organic Traditional Gundruk', price: 'Rs. 450 / 500g', category: 'Specialty', origin: 'Narchyang Household', img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80', desc: 'Fermented leafy green vegetable made by local mothers.' }
+            { id: 'prod-1', name: 'Local Simi ko Geda', price: 'Rs. 280 / kg', origin: 'Narchyang, Myagdi', img: 'https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=600&q=80' },
+            { id: 'prod-2', name: 'Local Wild Honey (Mah)', price: 'Rs. 1,400 / litre', origin: 'Narchyang Hills', img: 'https://images.unsplash.com/photo-1587049352847-81a56d773cae?auto=format&fit=crop&w=600&q=80' },
+            { id: 'prod-3', name: 'Phapar ko Pitho (Buckwheat)', price: 'Rs. 180 / kg', origin: 'Narchyang Farm', img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80' },
+            { id: 'prod-4', name: 'Kodo ko Pitho (Millet)', price: 'Rs. 140 / kg', origin: 'Narchyang Farm', img: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=80' },
+            { id: 'prod-5', name: 'Local Red Mushroom (Rato Chyau)', price: 'Rs. 950 / 250g', origin: 'Wild Narchyang Forest', img: 'https://images.unsplash.com/photo-1504544750208-dc0358e63f7f?auto=format&fit=crop&w=600&q=80' },
+            { id: 'prod-6', name: 'Organic Traditional Gundruk', price: 'Rs. 450 / 500g', origin: 'Narchyang Household', img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80' }
         ];
 
-        // Authenticate First (Rule 3)
-        async function initAuth() {
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
+        let state = { products: [], orders: [], messages: [] };
+
+        function initFirebaseSync() {
+            db.collection('products').onSnapshot(snapshot => {
+                state.products = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                if (state.products.length === 0) {
+                    defaultProducts.forEach(p => db.collection('products').doc(p.id).set(p));
                 }
-            } catch (err) {
-                console.warn("Auth initialization fallback:", err);
-            }
-        }
-
-        onAuthStateChanged(auth, (user) => {
-            currentUser = user;
-            if (user) {
-                subscribeRealtimeData();
-            }
-        });
-
-        // Real-time Firestore Listeners
-        function subscribeRealtimeData() {
-            // Products Listener
-            onSnapshot(productsColRef, (snapshot) => {
-                productsData = [];
-                snapshot.forEach(docSnap => {
-                    productsData.push({ id: docSnap.id, ...docSnap.data() });
-                });
-
-                // Seed if empty
-                if (productsData.length === 0) {
-                    seedInitialProducts();
-                } else {
-                    renderStoreProducts();
-                    renderAdminProducts();
-                    updateProductSelectOptions();
-                    document.getElementById('products-loader')?.classList.add('hidden');
-                    document.getElementById('products-grid')?.classList.remove('hidden');
-                    document.getElementById('admin-stat-products').innerText = productsData.length;
-                }
-            }, (error) => {
-                console.error("Products listener error:", error);
-                showToast("Notice: Running in preview mode.", "warning");
-                // Local fallback preview if offline
-                productsData = defaultProducts.map((p, idx) => ({ id: 'def-' + idx, ...p }));
-                renderStoreProducts();
-                renderAdminProducts();
-                updateProductSelectOptions();
-                document.getElementById('products-loader')?.classList.add('hidden');
-                document.getElementById('products-grid')?.classList.remove('hidden');
+                renderAll();
             });
 
-            // Orders Listener
-            onSnapshot(ordersColRef, (snapshot) => {
-                ordersData = [];
-                snapshot.forEach(docSnap => {
-                    ordersData.push({ id: docSnap.id, ...docSnap.data() });
-                });
-                renderAdminOrders();
-                const pendingCount = ordersData.filter(o => o.status === 'Pending').length;
-                document.getElementById('admin-stat-orders').innerText = pendingCount;
-            }, (err) => console.error("Orders listener error:", err));
+            db.collection('orders').onSnapshot(snapshot => {
+                state.orders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderAll();
+            });
 
-            // Messages Listener
-            onSnapshot(messagesColRef, (snapshot) => {
-                messagesData = [];
-                snapshot.forEach(docSnap => {
-                    messagesData.push({ id: docSnap.id, ...docSnap.data() });
-                });
-                renderAdminMessages();
-                document.getElementById('admin-stat-msgs').innerText = messagesData.length;
-            }, (err) => console.error("Messages listener error:", err));
+            db.collection('messages').onSnapshot(snapshot => {
+                state.messages = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderAll();
+            });
         }
 
-        async function seedInitialProducts() {
-            try {
-                for (const prod of defaultProducts) {
-                    await addDoc(productsColRef, prod);
-                }
-            } catch (err) {
-                console.error("Seeding error:", err);
-            }
+        function renderAll() {
+            renderStorefrontProducts();
+            renderAdminProducts();
+            renderAdminOrders();
+            renderAdminMessages();
+            updateStats();
         }
 
-        // Render Public Storefront Products Grid
-        window.renderStoreProducts = function() {
-            const grid = document.getElementById('products-grid');
-            if (!grid) return;
+        function renderStorefrontProducts() {
+            const grid = document.getElementById('product-grid');
+            const select = document.getElementById('order-product');
 
-            const filtered = currentFilter === 'All' 
-                ? productsData 
-                : productsData.filter(p => p.category === currentFilter);
+            grid.innerHTML = '';
+            select.innerHTML = '<option value="">-- Choose Product --</option>';
 
-            if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-4 text-center py-12 text-stone-400">No items available in this category.</div>`;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(p => `
-                <div class="bg-white rounded-2xl overflow-hidden border border-stone-200/90 shadow-sm hover:shadow-xl transition group flex flex-col justify-between">
-                    <div>
-                        <div class="h-48 overflow-hidden relative bg-stone-100">
-                            <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/600x400/ea580c/ffffff?text=Narchyang+Organic'">
-                            <span class="absolute top-3 left-3 bg-stone-900/85 backdrop-blur text-white text-[10px] font-extrabold px-2.5 py-1 rounded-md tracking-wider uppercase">
-                                <i class="fa-solid fa-location-dot text-amber-400 mr-1"></i> ${p.origin || 'Narchyang'}
+            state.products.forEach(p => {
+                grid.innerHTML += `
+                    <div class="bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-xl transition group">
+                        <div class="h-48 overflow-hidden relative">
+                            <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <span class="absolute top-3 left-3 bg-stone-900/80 backdrop-blur text-white text-[10px] font-bold px-2.5 py-1 rounded-md">
+                                <i class="fa-solid fa-location-dot text-amber-400"></i> ${p.origin}
                             </span>
                         </div>
                         <div class="p-5">
-                            <span class="text-[10px] font-extrabold uppercase text-stone-400 tracking-wider">${p.category}</span>
-                            <h3 class="font-bold text-stone-900 text-lg mt-0.5">${p.name}</h3>
-                            <p class="text-xs text-stone-500 mt-1 line-clamp-2">${p.desc || 'Authentic organic produce directly sourced from Myagdi Narchyang local farms.'}</p>
-                            <p class="text-brand-600 font-extrabold text-lg mt-3">${p.price}</p>
-                        </div>
-                    </div>
-                    <div class="px-5 pb-5 pt-0">
-                        <button onclick="quickBookSelect('${p.name}')" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-sm hover:shadow transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-cart-plus"></i> Book Now
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        };
-
-        // Render Admin Panel Products List
-        window.renderAdminProducts = function() {
-            const grid = document.getElementById('admin-products-grid');
-            if (!grid) return;
-
-            grid.innerHTML = productsData.map(p => `
-                <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex flex-col justify-between">
-                    <div class="flex gap-4">
-                        <img src="${p.img}" class="w-20 h-20 rounded-xl object-cover bg-stone-100 border" onerror="this.src='https://placehold.co/200x200/ea580c/ffffff?text=Product'">
-                        <div class="flex-1 min-w-0">
-                            <span class="text-[10px] font-bold text-stone-400 uppercase">${p.category}</span>
-                            <h4 class="font-bold text-stone-900 text-base truncate">${p.name}</h4>
-                            <p class="text-xs text-stone-500"><i class="fa-solid fa-location-dot text-amber-500"></i> ${p.origin}</p>
-                        </div>
-                    </div>
-
-                    <!-- Direct Price Edit Field -->
-                    <div class="mt-4 pt-3 border-t border-stone-100">
-                        <label class="block text-[10px] font-bold text-stone-400 uppercase mb-1">Update Price (Real-time)</label>
-                        <div class="flex gap-2">
-                            <input type="text" id="price-input-${p.id}" value="${p.price}" class="flex-1 px-3 py-1.5 text-xs font-bold rounded-lg border border-stone-300 focus:ring-1 focus:ring-brand-500">
-                            <button onclick="updatePriceQuick('${p.id}')" class="px-3 py-1.5 bg-stone-900 hover:bg-brand-600 text-white text-xs font-bold rounded-lg transition">
-                                Save
+                            <h3 class="font-bold text-stone-900 text-lg">${p.name}</h3>
+                            <p class="text-brand-500 font-extrabold text-base mt-1">${p.price}</p>
+                            <button onclick="quickBook('${p.name}')" class="mt-4 w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-sm transition">
+                                Book This Product
                             </button>
                         </div>
                     </div>
+                `;
 
-                    <div class="mt-4 flex gap-2 justify-end">
-                        <button onclick="openEditProductModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">
-                            <i class="fa-solid fa-pen-to-square"></i> Full Edit
-                        </button>
-                        <button onclick="deleteProductDb('${p.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">
-                            <i class="fa-solid fa-trash"></i> Delete
-                        </button>
-                    </div>
-                </div>
+                select.innerHTML += `<option value="${p.name}">${p.name} (${p.price})</option>`;
+            });
+        }
+
+        function renderAdminProducts() {
+            const tbody = document.getElementById('admin-products-tbody');
+            tbody.innerHTML = state.products.map(p => `
+                <tr class="hover:bg-stone-50">
+                    <td class="p-4"><img src="${p.img}" class="w-12 h-12 object-cover rounded-xl"></td>
+                    <td class="p-4 font-bold text-stone-900">${p.name}</td>
+                    <td class="p-4 text-xs text-stone-500">${p.origin}</td>
+                    <td class="p-4 font-bold text-brand-600">${p.price}</td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                            <button onclick="editProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs">
+                                <i class="fa-solid fa-pen"></i> Edit
+                            </button>
+                            <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 font-bold text-xs">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
             `).join('');
-        };
+        }
 
-        // Render Admin Orders Table
-        window.renderAdminOrders = function() {
+        function renderAdminOrders() {
             const tbody = document.getElementById('admin-orders-tbody');
-            if (!tbody) return;
-
-            if (ordersData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-stone-400">No customer booking orders received yet.</td></tr>`;
+            if (state.orders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-stone-400">No booking orders received yet.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = ordersData.map(o => `
+            tbody.innerHTML = state.orders.map(o => `
                 <tr class="hover:bg-stone-50">
                     <td class="p-4 font-mono text-xs">
-                        <span class="font-bold text-stone-900">${o.orderId || o.id}</span>
-                        <div class="text-stone-400 text-[10px]">${o.date || 'Recent'}</div>
+                        <span class="font-bold text-stone-900">${o.id}</span>
+                        <div class="text-stone-400 text-[10px]">${o.date}</div>
                     </td>
                     <td class="p-4">
                         <div class="font-bold text-stone-900">${o.name}</div>
-                        <div class="text-xs text-stone-600"><i class="fa-solid fa-phone text-xs"></i> ${o.phone}</div>
-                        <div class="text-xs text-stone-500"><i class="fa-solid fa-location-dot text-xs"></i> ${o.address}</div>
+                        <div class="text-xs text-stone-600"><i class="fa-solid fa-phone"></i> ${o.phone}</div>
+                        <div class="text-xs text-stone-500"><i class="fa-solid fa-location-dot"></i> ${o.address}</div>
                     </td>
-                    <td class="p-4 font-semibold text-brand-700">${o.product}</td>
-                    <td class="p-4 text-xs text-stone-600 max-w-xs">${o.note}</td>
+                    <td class="p-4 font-bold text-brand-600">${o.product}</td>
+                    <td class="p-4 text-xs text-stone-600 max-w-xs">${o.note || 'None'}</td>
                     <td class="p-4">
-                        <select onchange="updateOrderStatus('${o.id}', this.value)" class="text-xs font-bold px-2.5 py-1 rounded-full border border-stone-300 bg-white">
-                            <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
-                            <option value="Confirmed" ${o.status === 'Confirmed' ? 'selected' : ''}>✅ Confirmed</option>
-                            <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>🚚 Shipped</option>
-                            <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>🎉 Delivered</option>
+                        <select onchange="updateOrderStatus('${o.id}', this.value)" class="text-xs font-bold px-2.5 py-1 rounded-full ${o.status === 'Confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} border-0 focus:ring-0 cursor-pointer">
+                            <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option value="Confirmed" ${o.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                            <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
                         </select>
                     </td>
-                    <td class="p-4 text-right">
-                        <a href="tel:${o.phone}" class="inline-flex items-center gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition">
+                    <td class="p-4">
+                        <a href="tel:${o.phone}" class="inline-flex items-center gap-1 text-xs bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg">
                             <i class="fa-solid fa-phone"></i> Call
                         </a>
                     </td>
                 </tr>
             `).join('');
-        };
+        }
 
-        // Render Admin Messages Cards
-        window.renderAdminMessages = function() {
-            const container = document.getElementById('admin-messages-grid');
-            if (!container) return;
-
-            if (messagesData.length === 0) {
-                container.innerHTML = `<div class="col-span-2 p-8 bg-white rounded-2xl text-center text-stone-400">No customer messages received yet.</div>`;
+        function renderAdminMessages() {
+            const grid = document.getElementById('admin-messages-grid');
+            if (state.messages.length === 0) {
+                grid.innerHTML = `<div class="col-span-2 p-8 bg-white rounded-2xl border text-center text-stone-400">No customer messages received yet.</div>`;
                 return;
             }
 
-            container.innerHTML = messagesData.map(m => `
-                <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm relative">
+            grid.innerHTML = state.messages.map(m => `
+                <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
                     <div class="flex justify-between items-start mb-3">
                         <div>
                             <h4 class="font-bold text-stone-900">${m.name}</h4>
-                            <span class="text-xs font-semibold text-brand-600">${m.phone}</span>
+                            <span class="text-xs font-semibold text-brand-500">${m.phone}</span>
                         </div>
-                        <span class="text-[10px] text-stone-400 font-mono">${m.date || ''}</span>
+                        <span class="text-[10px] text-stone-400 font-mono">${m.date}</span>
                     </div>
                     <p class="text-sm text-stone-700 bg-stone-50 p-3 rounded-xl border border-stone-100">${m.text}</p>
-                    <div class="mt-4 flex justify-between items-center">
-                        <button onclick="deleteMessageDb('${m.id}')" class="text-xs text-red-500 hover:underline">
-                            <i class="fa-solid fa-trash"></i> Delete
-                        </button>
+                    <div class="mt-4 flex justify-end">
                         <a href="tel:${m.phone}" class="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1">
                             <i class="fa-solid fa-phone"></i> Call Sender
                         </a>
                     </div>
                 </div>
             `).join('');
-        };
-
-        function updateProductSelectOptions() {
-            const select = document.getElementById('book-product-select');
-            if (!select) return;
-            select.innerHTML = `<option value="">-- Choose Local Item --</option>` + 
-                productsData.map(p => `<option value="${p.name} (${p.price})">${p.name} - ${p.price}</option>`).join('');
         }
 
-        // --- DATABASE ACTIONS ---
+        function updateStats() {
+            document.getElementById('stat-products').innerText = state.products.length;
+            document.getElementById('stat-orders').innerText = state.orders.length;
+            document.getElementById('stat-messages').innerText = state.messages.length;
+        }
 
-        // Submit Booking Order to Firestore
-        window.submitBookingOrder = async function(e) {
+        function handleOrderSubmit(e) {
             e.preventDefault();
-            const btn = document.getElementById('book-btn');
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Submitting Booking...`;
-
-            const orderPayload = {
-                orderId: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
-                name: document.getElementById('book-name').value,
-                phone: document.getElementById('book-phone').value,
-                address: document.getElementById('book-address').value,
-                product: document.getElementById('book-product-select').value,
-                note: document.getElementById('book-note').value,
-                status: 'Pending',
-                date: new Date().toLocaleString()
+            const order = {
+                id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+                name: document.getElementById('order-name').value,
+                phone: document.getElementById('order-phone').value,
+                address: document.getElementById('order-address').value,
+                product: document.getElementById('order-product').value,
+                note: document.getElementById('order-note').value,
+                date: new Date().toLocaleString(),
+                status: 'Pending'
             };
 
-            try {
-                await addDoc(ordersColRef, orderPayload);
-                showToast("Booking Order submitted successfully! Admin will contact you.", "success");
-                document.getElementById('public-booking-form').reset();
-            } catch (err) {
-                console.error("Order submission error:", err);
-                // Fallback for preview mode
-                ordersData.unshift(orderPayload);
-                renderAdminOrders();
-                showToast("Booking Order submitted! (Preview Mode)", "success");
-                document.getElementById('public-booking-form').reset();
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Submit Booking Order to Admin`;
-            }
-        };
+            db.collection('orders').doc(order.id).set(order);
+            alert('Thank you! Your order for ' + order.product + ' has been saved to Firebase database. gaubazar.com team will call you shortly.');
+            document.getElementById('order-form').reset();
+        }
 
-        // Submit Text Message to Firestore
-        window.submitCustomerMessage = async function(e) {
+        function handleMessageSubmit(e) {
             e.preventDefault();
-            const btn = document.getElementById('msg-btn');
-            btn.disabled = true;
-
-            const msgPayload = {
+            const msg = {
+                id: 'MSG-' + Math.floor(1000 + Math.random() * 9000),
                 name: document.getElementById('msg-name').value,
                 phone: document.getElementById('msg-phone').value,
                 text: document.getElementById('msg-text').value,
                 date: new Date().toLocaleString()
             };
 
-            try {
-                await addDoc(messagesColRef, msgPayload);
-                showToast("Your text message has been delivered to sinki.com admin!", "success");
-                document.getElementById('public-message-form').reset();
-            } catch (err) {
-                console.error("Message submission error:", err);
-                messagesData.unshift(msgPayload);
-                renderAdminMessages();
-                showToast("Text message sent! (Preview Mode)", "success");
-                document.getElementById('public-message-form').reset();
-            } finally {
-                btn.disabled = false;
-            }
-        };
-
-        // Admin: Quick Price Update
-        window.updatePriceQuick = async function(prodId) {
-            const input = document.getElementById(`price-input-${prodId}`);
-            if (!input) return;
-            const newPrice = input.value;
-
-            try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', prodId);
-                await updateDoc(docRef, { price: newPrice });
-                showToast("Product price updated in real-time!", "success");
-            } catch (err) {
-                console.error("Price update error:", err);
-                // Preview mode fallback
-                const p = productsData.find(x => x.id === prodId);
-                if (p) p.price = newPrice;
-                renderStoreProducts();
-                renderAdminProducts();
-                showToast("Price updated! (Preview Mode)", "success");
-            }
-        };
-
-        // Admin: Save Product (Add or Edit)
-        window.saveProductSubmit = async function(e) {
-            e.preventDefault();
-            const prodId = document.getElementById('form-product-id').value;
-            const payload = {
-                name: document.getElementById('form-name').value,
-                price: document.getElementById('form-price').value,
-                category: document.getElementById('form-category').value,
-                origin: document.getElementById('form-origin').value,
-                img: document.getElementById('form-img').value,
-                desc: document.getElementById('form-desc').value
-            };
-
-            try {
-                if (prodId) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', prodId);
-                    await updateDoc(docRef, payload);
-                    showToast("Product updated successfully!", "success");
-                } else {
-                    await addDoc(productsColRef, payload);
-                    showToast("New product added to sinki.com catalog!", "success");
-                }
-                closeAddProductModal();
-            } catch (err) {
-                console.error("Save product error:", err);
-                if (prodId) {
-                    const idx = productsData.findIndex(x => x.id === prodId);
-                    if (idx !== -1) productsData[idx] = { id: prodId, ...payload };
-                } else {
-                    productsData.push({ id: 'local-' + Date.now(), ...payload });
-                }
-                renderStoreProducts();
-                renderAdminProducts();
-                updateProductSelectOptions();
-                showToast("Product saved! (Preview Mode)", "success");
-                closeAddProductModal();
-            }
-        };
-
-        // Admin: Delete Product
-        window.deleteProductDb = async function(prodId) {
-            if (!confirm("Are you sure you want to remove this product from sinki.com?")) return;
-
-            try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', prodId);
-                await deleteDoc(docRef);
-                showToast("Product deleted.", "warning");
-            } catch (err) {
-                console.error("Delete error:", err);
-                productsData = productsData.filter(x => x.id !== prodId);
-                renderStoreProducts();
-                renderAdminProducts();
-                showToast("Product deleted (Preview Mode)", "warning");
-            }
-        };
-
-        // Admin: Update Order Status
-        window.updateOrderStatus = async function(orderId, newStatus) {
-            try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId);
-                await updateDoc(docRef, { status: newStatus });
-                showToast(`Order status set to ${newStatus}`, "success");
-            } catch (err) {
-                const o = ordersData.find(x => x.id === orderId);
-                if (o) o.status = newStatus;
-                renderAdminOrders();
-                showToast(`Status updated to ${newStatus} (Preview)`, "success");
-            }
-        };
-
-        // Admin: Delete Message
-        window.deleteMessageDb = async function(msgId) {
-            try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'messages', msgId);
-                await deleteDoc(docRef);
-                showToast("Message deleted.", "info");
-            } catch (err) {
-                messagesData = messagesData.filter(x => x.id !== msgId);
-                renderAdminMessages();
-            }
-        };
-
-        // Initialize Firebase on DOM ready
-        window.addEventListener('DOMContentLoaded', () => {
-            initAuth();
-        });
-    </script>
-
-    <!-- UI Helper Controls -->
-    <script>
-        function toggleView(view) {
-            const storeView = document.getElementById('view-storefront');
-            const adminView = document.getElementById('view-admin');
-            const storeNav = document.getElementById('store-nav');
-
-            if (view === 'admin') {
-                storeView.classList.add('hidden');
-                adminView.classList.remove('hidden');
-                storeNav.classList.add('hidden');
-                document.getElementById('nav-admin-btn').className = "text-amber-400 font-bold";
-                document.getElementById('nav-store-btn').className = "hover:text-white transition";
-            } else {
-                adminView.classList.add('hidden');
-                storeView.classList.remove('hidden');
-                storeNav.classList.remove('hidden');
-                document.getElementById('nav-store-btn').className = "text-amber-400 font-bold";
-                document.getElementById('nav-admin-btn').className = "hover:text-white transition";
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function switchAdminTab(tab) {
-            const pTab = document.getElementById('admin-tab-products');
-            const oTab = document.getElementById('admin-tab-orders');
-            const mTab = document.getElementById('admin-tab-messages');
-
-            const pBtn = document.getElementById('tab-btn-products');
-            const oBtn = document.getElementById('tab-btn-orders');
-            const mBtn = document.getElementById('tab-btn-messages');
-
-            [pTab, oTab, mTab].forEach(t => t.classList.add('hidden'));
-            [pBtn, oBtn, mBtn].forEach(b => b.className = "pb-3 px-5 font-bold text-sm text-stone-500 hover:text-stone-800 whitespace-nowrap");
-
-            if (tab === 'products') {
-                pTab.classList.remove('hidden');
-                pBtn.className = "pb-3 px-5 font-bold text-sm text-brand-600 border-b-2 border-brand-600 whitespace-nowrap";
-            } else if (tab === 'orders') {
-                oTab.classList.remove('hidden');
-                oBtn.className = "pb-3 px-5 font-bold text-sm text-brand-600 border-b-2 border-brand-600 whitespace-nowrap";
-            } else if (tab === 'messages') {
-                mTab.classList.remove('hidden');
-                mBtn.className = "pb-3 px-5 font-bold text-sm text-brand-600 border-b-2 border-brand-600 whitespace-nowrap";
-            }
-        }
-
-        function filterProducts(cat) {
-            window.currentFilter = cat;
-            document.querySelectorAll('.cat-btn').forEach(btn => {
-                btn.className = "cat-btn px-4 py-2 rounded-xl bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 text-xs font-semibold";
-            });
-            event.target.className = "cat-btn px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold shadow-sm";
-            if (window.renderStoreProducts) window.renderStoreProducts();
-        }
-
-        function quickBookSelect(productName) {
-            const select = document.getElementById('book-product-select');
-            for (let i = 0; i < select.options.length; i++) {
-                if (select.options[i].value.includes(productName)) {
-                    select.selectedIndex = i;
-                    break;
-                }
-            }
-            document.getElementById('booking-section').scrollIntoView({ behavior: 'smooth' });
+            db.collection('messages').doc(msg.id).set(msg);
+            alert('Your message has been sent to gaubazar.com admin!');
+            document.getElementById('contact-form').reset();
         }
 
         function openAddProductModal() {
-            document.getElementById('modal-title').innerText = "Add New Narchyang Product";
-            document.getElementById('product-form').reset();
-            document.getElementById('form-product-id').value = "";
+            document.getElementById('modal-title').innerText = "Add New Product";
+            document.getElementById('prod-id').value = '';
+            document.getElementById('product-modal-form').reset();
             document.getElementById('product-modal').classList.remove('hidden');
         }
 
-        function openEditProductModal(id) {
-            document.getElementById('modal-title').innerText = "Edit Product Details";
-            // Get data from globally populated products Data
-            const p = window.productsData ? window.productsData.find(x => x.id === id) : null;
-            if (p) {
-                document.getElementById('form-product-id').value = p.id;
-                document.getElementById('form-name').value = p.name || '';
-                document.getElementById('form-price').value = p.price || '';
-                document.getElementById('form-category').value = p.category || 'Grains & Flour';
-                document.getElementById('form-origin').value = p.origin || 'Narchyang, Myagdi';
-                document.getElementById('form-img').value = p.img || '';
-                document.getElementById('form-desc').value = p.desc || '';
-            }
-            document.getElementById('product-modal').classList.remove('hidden');
-        }
-
-        function closeAddProductModal() {
+        function closeProductModal() {
             document.getElementById('product-modal').classList.add('hidden');
         }
 
-        function showToast(msg, type = "info") {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bg = type === 'success' ? 'bg-emerald-800' : type === 'warning' ? 'bg-amber-800' : 'bg-stone-900';
-            toast.className = `${bg} text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-3 transition-all duration-300 pointer-events-auto transform translate-y-2 opacity-0`;
-            toast.innerHTML = `<i class="fa-solid fa-circle-check text-amber-400"></i> ${msg}`;
-            container.appendChild(toast);
-            
-            setTimeout(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            }, 50);
+        function editProduct(id) {
+            const p = state.products.find(item => item.id === id);
+            if (!p) return;
 
-            setTimeout(() => {
-                toast.classList.add('opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 4000);
+            document.getElementById('modal-title').innerText = "Edit Product & Price";
+            document.getElementById('prod-id').value = p.id;
+            document.getElementById('prod-name').value = p.name;
+            document.getElementById('prod-price').value = p.price;
+            document.getElementById('prod-origin').value = p.origin;
+            document.getElementById('prod-img').value = p.img;
+            document.getElementById('product-modal').classList.remove('hidden');
         }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('prod-id').value || 'prod-' + Date.now();
+            const product = {
+                id: id,
+                name: document.getElementById('prod-name').value,
+                price: document.getElementById('prod-price').value,
+                origin: document.getElementById('prod-origin').value,
+                img: document.getElementById('prod-img').value
+            };
+
+            db.collection('products').doc(id).set(product);
+            closeProductModal();
+        }
+
+        function deleteProduct(id) {
+            if (!confirm("Delete this product from Firebase?")) return;
+            db.collection('products').doc(id).delete();
+        }
+
+        function updateOrderStatus(id, newStatus) {
+            db.collection('orders').doc(id).update({ status: newStatus });
+        }
+
+        function quickBook(productName) {
+            document.getElementById('order-product').value = productName;
+            document.getElementById('booking-form').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        let currentView = 'storefront';
+        function toggleAdminView() {
+            showView(currentView === 'storefront' ? 'admin' : 'storefront');
+        }
+
+        function showView(view) {
+            currentView = view;
+            const storefront = document.getElementById('view-storefront');
+            const admin = document.getElementById('view-admin');
+            const storeNav = document.getElementById('store-nav');
+            const label = document.getElementById('view-label');
+            const icon = document.getElementById('view-icon');
+
+            if (view === 'admin') {
+                storefront.classList.add('hidden');
+                admin.classList.remove('hidden');
+                storeNav.classList.add('hidden');
+                label.innerText = 'Back to Public Store';
+                icon.className = 'fa-solid fa-store';
+            } else {
+                storefront.classList.remove('hidden');
+                admin.classList.add('hidden');
+                storeNav.classList.remove('hidden');
+                label.innerText = 'Admin Dashboard';
+                icon.className = 'fa-solid fa-lock';
+            }
+        }
+
+        function switchAdminTab(tab) {
+            document.getElementById('admin-sec-products').classList.toggle('hidden', tab !== 'products');
+            document.getElementById('admin-sec-orders').classList.toggle('hidden', tab !== 'orders');
+            document.getElementById('admin-sec-messages').classList.toggle('hidden', tab !== 'messages');
+
+            document.getElementById('tab-admin-products').className = tab === 'products' ? "pb-3 px-4 font-bold text-sm text-brand-500 border-b-2 border-brand-500" : "pb-3 px-4 font-bold text-sm text-stone-500 hover:text-stone-800";
+            document.getElementById('tab-admin-orders').className = tab === 'orders' ? "pb-3 px-4 font-bold text-sm text-brand-500 border-b-2 border-brand-500" : "pb-3 px-4 font-bold text-sm text-stone-500 hover:text-stone-800";
+            document.getElementById('tab-admin-messages').className = tab === 'messages' ? "pb-3 px-4 font-bold text-sm text-brand-500 border-b-2 border-brand-500" : "pb-3 px-4 font-bold text-sm text-stone-500 hover:text-stone-800";
+        }
+
+        document.addEventListener('DOMContentLoaded', initFirebaseSync);
     </script>
 </body>
 </html>
